@@ -1,0 +1,3140 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sistema de Tickets PND</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- jsPDF for PDF Generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- Tailwind Configuration (Design System Tokens) -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-surface-variant": "#434653",
+                    "secondary-container": "#d0e1fb",
+                    "on-primary": "#ffffff",
+                    "outline": "#737784",
+                    "surface-container-highest": "#d8e3fb",
+                    "on-primary-fixed-variant": "#00419c",
+                    "on-background": "#111c2d",
+                    "on-error-container": "#93000a",
+                    "tertiary-fixed-dim": "#ffb596",
+                    "secondary-fixed": "#d3e4fe",
+                    "surface-tint": "#1d59c1",
+                    "on-secondary-fixed-variant": "#38485d",
+                    "on-primary-container": "#bcceff",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed": "#360f00",
+                    "tertiary-container": "#993900",
+                    "on-secondary-container": "#54647a",
+                    "surface-dim": "#cfdaf2",
+                    "surface-variant": "#d8e3fb",
+                    "inverse-primary": "#b0c6ff",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#7d2d00",
+                    "surface-container-lowest": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "primary": "#003c90",
+                    "primary-fixed-dim": "#b0c6ff",
+                    "background": "#f9f9ff",
+                    "surface-bright": "#f9f9ff",
+                    "inverse-surface": "#263143",
+                    "on-secondary-fixed": "#0b1c30",
+                    "surface": "#f9f9ff",
+                    "surface-container": "#e7eeff",
+                    "tertiary-fixed": "#ffdbcd",
+                    "inverse-on-surface": "#ecf1ff",
+                    "secondary-fixed-dim": "#b7c8e1",
+                    "surface-container-high": "#dee8ff",
+                    "on-primary-fixed": "#001945",
+                    "primary-container": "#0f52ba",
+                    "on-surface": "#111c2d",
+                    "surface-container-low": "#f0f3ff",
+                    "error": "#ba1a1a",
+                    "primary-fixed": "#d9e2ff",
+                    "on-tertiary-container": "#ffc0a7",
+                    "secondary": "#505f76",
+                    "on-secondary": "#ffffff",
+                    "outline-variant": "#c3c6d5",
+                    "tertiary": "#732900"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "xl": "40px",
+                    "xs": "4px",
+                    "margin-mobile": "16px",
+                    "lg": "24px",
+                    "base": "4px",
+                    "margin-desktop": "32px",
+                    "gutter": "20px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "mono-data": ["monospace"],
+                    "label-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "headline-md": ["Inter"]
+            },
+            "fontSize": {
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                    "mono-data": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-filled {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Custom scrollbar for modern look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c3c6d5;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #737784;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md h-screen w-screen overflow-hidden flex selection:bg-primary-container selection:text-on-primary-container">
+<!-- JSON Anchor: SideNavBar (Desktop Shell) -->
+<aside class="hidden md:flex flex-col h-full py-lg bg-surface-container dark:bg-inverse-surface border-r border-outline-variant w-64 flex-shrink-0 z-20">
+<!-- Brand Header -->
+<div class="px-lg mb-xl">
+<div class="flex items-center gap-sm mb-xs">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined icon-filled">admin_panel_settings</span>
+</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm font-bold text-primary">SEGUIMIENTO TÉCNICO PCE</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant">TLM WEC CHILLERS</p>
+</div>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex-1 overflow-y-auto px-xs space-y-sm">
+<!-- Inactive -->
+<a href="#" onclick="mostrarDashboard()"
+    class="flex items-center gap-md text-on-surface-variant dark:text-surface-variant px-4 py-3 mx-2 hover:bg-surface-variant rounded-lg transition-all hover:scale-95 duration-150 group">
+
+    <span class="material-symbols-outlined group-hover:text-primary transition-colors">
+        dashboard
+    </span>
+
+    <span class="font-label-md text-label-md">
+        Dashboard
+    </span>
+
+</a>
+<!-- Active (Intent Match: Ticket System -> Inspecciones) -->
+<a href="#" onclick="mostrarInspecciones()"
+    class="flex items-center gap-md text-on-surface-variant dark:text-surface-variant px-4 py-3 mx-2 hover:bg-surface-variant rounded-lg transition-all hover:scale-95 duration-150 group">
+
+    <span class="material-symbols-outlined icon-filled">
+        assignment_turned_in
+    </span>
+
+    <span class="font-label-md text-label-md">
+        Inspecciones
+    </span>
+
+</a>
+<!-- Inactive -->
+<a href="#" onclick="mostrarActivos()"
+   class="flex items-center gap-md text-on-surface-variant dark:text-surface-variant px-4 py-3 mx-2 hovern-all hover:scale-95 duration-150 group">
+
+    <span class="material-symbols-outlined group-hover:text-primary transition-colors">
+        precision_manufacturing
+    </span>
+
+    <span class="font-label-md text-label-md">
+        Activos
+    </span>
+
+</a>
+<a class="flex items-center gap-md text-on-surface-variant dark:text-surface-variant px-4 py-3 mx-2 hover:bg-surface-variant rounded-lg transition-all hover:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors">engineering</span>
+<span class="font-label-md text-label-md">Proveedores</span>
+</a>
+<a class="flex items-center gap-md text-on-surface-variant dark:text-surface-variant px-4 py-3 mx-2 hover:bg-surface-variant rounded-lg transition-all hover:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors">settings</span>
+<span class="font-label-md text-label-md">Configuración</span>
+</a>
+</nav>
+<!-- CTA -->
+<div class="px-lg mt-auto pt-md">
+<button class="w-full flex items-center justify-center gap-sm bg-primary hover:bg-primary-fixed-variant text-on-primary font-label-md text-label-md py-3 px-4 rounded-xl shadow-sm transition-all hover:shadow-md active:scale-95" onclick="openModal('ticketModal')">
+<span class="material-symbols-outlined">add</span>
+                Nueva Solicitud
+            </button>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<main class="flex-1 flex flex-col h-full overflow-hidden bg-background relative">
+<!-- DASHBOARD -->
+<div id="dashboardSection" class="hidden p-margin-mobile md:p-margin-desktop">
+
+    <h2 class="text-2xl font-bold text-primary mb-6">
+        Dashboard
+    </h2>
+
+    <div class="flex flex-wrap gap-4 mb-6">
+
+    <input
+    type="number"
+    id="filterYearDashboard"
+    placeholder="Año (ej. 2025)"
+    oninput="updateKPIs()"
+    class="border border-outline-variant rounded-xl px-4 py-2"
+/>
+
+    </select>
+
+    <select
+        id="filterMonthDashboard"
+        onchange="updateKPIs()"
+        class="border border-outline-variant rounded-xl px-4 py-2">
+
+        <option value="">Todos los meses</option>
+        <option value="1">Enero</option>
+        <option value="2">Febrero</option>
+        <option value="3">Marzo</option>
+        <option value="4">Abril</option>
+        <option value="5">Mayo</option>
+        <option value="6">Junio</option>
+        <option value="7">Julio</option>
+        <option value="8">Agosto</option>
+        <option value="9">Septiembre</option>
+        <option value="10">Octubre</option>
+        <option value="11">Noviembre</option>
+        <option value="12">Diciembre</option>
+
+    </select>
+
+</div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+        <div class="bg-surface p-4 rounded-xl shadow border">
+            <h3 class="text-sm text-gray-500">
+                Total Tickets
+            </h3>
+
+            <p id="dashTotal" class="text-3xl font-bold">
+                0
+            </p>
+        </div>
+
+        
+
+        <div class="bg-surface p-4 rounded-xl shadow border">
+            <h3 class="text-sm text-gray-500">
+                Abiertos
+            </h3>
+
+            <p id="dashAbiertos" class="text-3xl font-bold text-yellow-600">
+                0
+            </p>
+        </div>
+
+        <div class="bg-surface p-4 rounded-xl shadow border">
+            <h3 class="text-sm text-gray-500">
+                En Proceso
+            </h3>
+
+            <p id="dashProceso" class="text-3xl font-bold text-blue-600">
+                0
+            </p>
+        </div>
+
+        <div class="bg-surface p-4 rounded-xl shadow border">
+            <h3 class="text-sm text-gray-500">
+                Urgentes
+            </h3>
+
+            <p id="dashUrgentes" class="text-3xl font-bold text-red-600">
+                0
+            </p>
+        </div>
+
+        <div class="md:col-span-4 mt-8">
+    <div class="bg-surface p-6 rounded-xl shadow border">
+
+        <h3 class="text-xl font-bold text-primary mb-4">
+            Indicador mensual
+        </h3>
+
+        <div class="w-full" style="height:800px;">
+            <div class="flex justify-end mb-4">
+    <button
+    
+        onclick="exportarExcel()"
+        class="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700">
+
+        Exportar Excel
+    </button>
+</div>
+            <canvas id="proveedorChart"></canvas>
+        </div>
+
+    </div>
+</div>
+
+    </div>
+
+</div>
+
+    </div>
+
+</div>
+<!-- JSON Anchor: TopNavBar (Used as Mobile Header & Desktop Utility Bar) -->
+<header id="topHeader" class="flex justify-between items-center w-full px-margin-desktop py-md max-w-full bg-surface dark:bg-on-background border-b border-outline-variant dark:border-on-surface-variant shadow-sm z-10 flex-shrink-0">
+<!-- Mobile Menu Toggle & Title -->
+<div class="flex items-center gap-md">
+<button class="md:hidden text-on-surface-variant p-sm rounded-full hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h2 class="font-headline-sm text-headline-sm font-bold text-primary dark:text-primary-fixed md:hidden">PCE Tracker</h2>
+<h2 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed hidden md:block">SOLICITUDES DE INSPECCIONES PND</h2>
+</div>
+<!-- Utility Actions -->
+<div class="flex items-center gap-sm">
+<!-- Search (Requested in JSON on_right) -->
+<div class="hidden lg:flex items-center bg-surface-container-low rounded-full px-4 py-2 border border-transparent focus-within:border-primary focus-within:bg-surface transition-all">
+<span class="material-symbols-outlined text-outline mr-sm text-[20px]">search</span>
+<input class="bg-transparent border-none focus:ring-0 font-body-sm text-body-sm w-48 text-on-surface placeholder:text-outline-variant outline-none" id="globalSearch" onkeyup="filterTable()" placeholder="Buscar folio, SN, descripción o activo..." type="text"/>
+</div>
+<button aria-label="settings" class="p-sm rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors relative">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button aria-label="notifications" class="p-sm rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border border-surface"></span>
+</button>
+<button aria-label="account_circle" class="p-sm rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors ml-sm">
+<span class="material-symbols-outlined text-[28px]">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas (Scrollable) -->
+ <!-- ACTIVOS -->
+<div id="activosSection"
+     class="hidden flex-1 overflow-y-auto p-margin-mobile md:p-margin-desktop">
+
+    <h2 class="text-2xl font-bold text-primary mb-6">
+        Gestión de Activos
+    </h2>
+
+    <div class="bg-surface p-6 rounded-xl shadow border">
+
+        <h3 class="text-lg font-semibold mb-4">
+            Catálogo de Activos
+        </h3>
+
+        <table class="w-full border-collapse">
+
+            <thead>
+<tr class="bg-surface-container-low">
+
+    <th class="p-3 text-left">
+        SN
+    </th>
+
+    <th class="p-3 text-left">
+        Activo
+    </th>
+
+    <th class="p-3 text-center">
+        Acciones
+    </th>
+
+</tr>
+</thead>
+
+            <tbody id="activosBody"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+<div
+    id="inspeccionesSection"
+    class="flex-1 overflow-y-auto p-margin-mobile md:p-margin-desktop space-y-lg pb-xl">
+<!-- Professional Gradient Banner (User Request Fulfillment without overriding JSON shell) -->
+<div class="rounded-2xl p-lg bg-gradient-to-r from-primary to-primary-container text-on-primary shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-md relative overflow-hidden">
+<!-- Abstract structural decoration -->
+<div class="absolute right-0 top-0 opacity-10 pointer-events-none transform translate-x-1/4 -translate-y-1/4">
+<svg fill="none" height="200" viewbox="0 0 100 100" width="200" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 50L50 0L100 50L50 100L0 50Z" fill="currentColor"></path>
+</svg>
+</div>
+<div class="z-10">
+<h3 class="font-headline-md text-headline-md font-bold mb-xs">Gestión Operativa de Inspecciones</h3>
+<p class="font-body-sm text-body-sm opacity-90 max-w-2xl">Supervise, asigne y de seguimiento a las solicitudes de Pruebas No Destructivas (PND) para garantizar la integridad estructural de los activos.</p>
+</div>
+<div class="z-10 flex gap-sm w-full md:w-auto">
+<button class="flex-1 md:flex-none flex items-center justify-center gap-xs px-4 py-2 bg-on-primary/10 hover:bg-on-primary/20 backdrop-blur-sm border border-on-primary/20 rounded-xl font-label-md text-label-md transition-colors text-on-primary" onclick="requestPasswordAction('clearAll')">
+<span class="material-symbols-outlined text-[18px]">delete_sweep</span>
+                        Limpiar Datos
+                    </button>
+<button class="flex-1 md:flex-none flex items-center justify-center gap-xs px-4 py-2 bg-surface text-primary hover:bg-surface-container-lowest rounded-xl font-label-md text-label-md transition-colors shadow-sm" onclick="generateReport()">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                        Reporte
+                    </button>
+</div>
+<!-- Summary KPI Cards (Bento Grid Style) -->
+
+</div>
+<!-- Main Data Table Card -->
+<div class="bg-surface rounded-xl border border-outline-variant shadow-sm overflow-hidden flex flex-col">
+<!-- Table Header / Controls -->
+<div class="p-md border-b border-outline-variant bg-surface-container-lowest flex flex-col sm:flex-row justify-between items-center gap-md">
+<h4 class="font-headline-sm text-headline-sm font-bold w-full sm:w-auto">Directorio de Solicitudes</h4>
+<div class="flex flex-wrap items-center gap-sm w-full sm:w-auto">
+<select class="bg-surface border border-outline-variant text-on-surface font-body-sm text-body-sm rounded-lg px-3 py-2 focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer" id="filterStatus" onchange="filterTable()">
+<option value="">Todos los Estatus</option>
+<option value="Abierto">Abierto</option>
+<option value="En Proceso">En Proceso</option>
+<option value="Cerrado">Cerrado</option>
+</select>
+<select class="bg-surface border border-outline-variant text-on-surface font-body-sm text-body-sm rounded-lg px-3 py-2 focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer" id="filterPriority" onchange="filterTable()">
+<option value="">Toda Prioridad</option>
+<option value="Normal">Normal</option>
+<option value="Urgente">Urgente</option>
+</select>
+</div>
+</div>
+<!-- Table Wrapper (Responsive) -->
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left border-collapse min-w-[900px]" id="ticketsTable">
+<thead>
+<tr class="bg-surface-container-low border-b-2 border-outline-variant font-label-md text-label-md text-on-surface-variant">
+<th class="px-4 py-3 font-semibold">Folio</th>
+<th class="px-4 py-3 text-on-surface-variant">Fecha Requerida</th>
+<th class="px-4 py-3 font-semibold">
+    Area  &amp; Solicitante
+</th>
+<th class="px-4 py-3 text-on-surface-variant">Proveedor</th>
+<th class="px-4 py-3 font-semibold">ASSET</th>
+<th class="px-4 py-3 font-semibold">SN / ID</th>
+<th class="px-4 py-3 font-semibold">Tipo Insp.</th>
+<th class="px-4 py-3 font-semibold">Estatus &amp; Prioridad</th>
+<th class="px-4 py-3 font-semibold text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm divide-y divide-outline-variant/50" id="ticketsBody">
+<!-- JS Populated Rows will go here -->
+</tbody>
+</table>
+</div>
+<!-- Empty State (Hidden by default) -->
+<div class="hidden flex-col items-center justify-center py-xl px-lg text-center" id="emptyState">
+<div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center mb-md text-outline">
+<span class="material-symbols-outlined text-[32px]">folder_off</span>
+</div>
+<h5 class="font-headline-sm text-headline-sm mb-xs">No hay solicitudes encontradas</h5>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-sm mb-md">Ajuste los filtros de búsqueda o cree una nueva solicitud para comenzar a registrar inspecciones.</p>
+</div>
+</div>
+</div>
+</main>
+<!-- ========================================== -->
+<!-- MODALS SECTION -->
+<!-- ========================================== -->
+<!-- 1. Form Modal (Create/Edit Ticket) -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-background/50 backdrop-blur-sm transition-opacity" id="ticketModal">
+<div class="bg-surface rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.1)] w-full max-w-3xl flex flex-col max-h-[90vh] overflow-hidden transform transition-transform scale-95 origin-center" id="ticketModalContent">
+<!-- Modal Header -->
+<div class="px-lg py-md border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+<h3 class="font-headline-sm text-headline-sm font-bold text-primary" id="modalTitle">Nueva Solicitud PND</h3>
+<button class="text-on-surface-variant hover:text-error transition-colors p-1 rounded-full hover:bg-error-container" onclick="closeModal('ticketModal')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Modal Body (Scrollable Form) -->
+<div class="p-lg overflow-y-auto flex-1 font-body-sm text-body-sm">
+<form class="grid grid-cols-1 md:grid-cols-2 gap-x-gutter gap-y-md" id="ticketForm">
+<input id="ticketId" type="hidden"/>
+<!-- Planta / Área -->
+ <div class="flex flex-col gap-xs">
+    <label class="font-label-sm text-label-sm text-on-surface-variant">
+        Solicitante
+    </label>
+
+    <select
+        id="solicitante"
+        class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2">
+
+        <option value="">Seleccione...</option>
+        <option value="JHONNI MORENO">JHONNI MORENO</option>
+        <option value="JUAN GABRIEL">JUAN GABRIEL</option>
+        <option value="DAVID GUSTAVO">DAVID GUSTAVO</option>
+
+    </select>
+</div>
+
+    <div class="flex flex-col gap-xs">
+    <label class="font-label-sm text-label-sm text-on-surface-variant">
+        Proveedor
+    </label>
+
+    <select
+        id="proveedor"
+        class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2">
+
+        <option value="">Seleccione...</option>
+        <option value="UNISPEC">UNISPEC</option>
+        <option value="MIDGRAB">MIDGRAB</option>
+        <option value="TREY INSPECTION">TREY INSPECTION</option>
+        <option value="SPM">SPM</option>
+
+    </select>
+</div>
+
+<div class="flex flex-col gap-xs md:col-span-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Planta / Área</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" id="area" placeholder="Ej. Terminal Norte" required="" type="text"/>
+</div>
+<!-- Autocomplete Logic Simulation for SN & Asset -->
+ 
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Número de Serie (SN) <span class="text-error">*</span></label>
+<div class="relative">
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl pl-4 pr-10 py-2 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all uppercase" id="sn" oninput="handleSNAutocomplete()" placeholder="Buscar en catálogo..." required="" type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">search</span>
+</div>
+<p class="text-[11px] text-outline mt-1">Sugerencias sim: SN-101, SN-202</p>
+</div>
+<div class="flex flex-col gap-xs">
+    <label class="font-label-sm text-label-sm text-on-surface-variant">
+        ASSET
+    </label>
+
+    <input
+        type="text"
+        id="asset"
+        class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2"
+        placeholder="Asset del equipo"
+        readonly
+    />
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Activo / Equipo vinculado</label>
+<input
+    class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2"
+    id="activo"
+    placeholder="Autocompletado por SN o captura manual"
+    type="text"
+/></div>
+<!-- Inspection Types (Color Coded requested in prompt) -->
+<div class="flex flex-col gap-xs">
+<div class="md:col-span-2">
+
+    <div class="flex justify-between items-center mb-3">
+
+        <label class="font-semibold">
+            Equipos Adicionales
+        </label>
+
+        <button
+            type="button"
+            onclick="agregarEquipo()"
+            class="px-3 py-2 bg-primary text-white rounded-xl">
+
+            + Agregar Equipo
+
+        </button>
+
+    </div>
+
+    <div id="equiposContainer"></div>
+
+</div>
+<label class="font-label-sm text-label-sm text-on-surface-variant">Tipo de Inspección</label>
+<select class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all cursor-pointer" id="tipoInsp" required="">
+<option class="text-primary font-semibold" value="SL1">SL1 (Nivel 1)</option>
+<option class="text-secondary font-semibold" value="SL4">SL4 (Especial)</option>
+<option class="text-tertiary-container font-semibold" value="MPI">MPI (Partículas Magnéticas)</option>
+<option class="text-on-tertiary-fixed-variant font-semibold" value="THD">THD (Ultrasonido)</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs">
+    <label class="font-label-sm text-label-sm text-on-surface-variant">
+        Fecha requerida para el servicio <span class="text-error">*</span>
+    </label>
+    <input
+        type="date"
+        id="fechaRequerida"
+        class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+        required
+    />
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Prioridad</label>
+<select class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all cursor-pointer" id="prioridad">
+<option value="Normal">Normal</option>
+<option class="text-error font-bold" value="Urgente">Urgente</option>
+</select>
+</div>
+<!-- Estatus (Only visible/editable on edit) -->
+<div class="flex flex-col gap-xs md:col-span-2 hidden" id="statusContainer">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Estatus del Ticket</label>
+<select class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all cursor-pointer" id="estatus">
+<option value="Abierto">Abierto</option>
+<option value="En Proceso">En Proceso</option>
+<option value="Cerrado">Cerrado</option>
+</select>
+</div>
+<div class="flex flex-col gap-xs md:col-span-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Descripción / Observaciones</label>
+<textarea class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none" id="descripcion" placeholder="Detalles de la solicitud..." rows="3"></textarea>
+</div>
+<!-- File Upload Mock -->
+<div class="flex flex-col gap-xs md:col-span-2">
+<div class="flex flex-col gap-xs md:col-span-2">
+    <label class="font-label-sm text-label-sm text-on-surface-variant">
+        Evidencia Adjunta
+    </label>
+
+    <div
+        onclick="document.getElementById('archivos').click()"
+        class="border-2 border-dashed border-outline-variant rounded-xl p-4 text-center hover:bg-surface-container-lowest hover:border-primary transition-colors cursor-pointer group">
+
+        <span class="material-symbols-outlined text-outline group-hover:text-primary mb-2">
+            upload_file
+        </span>
+
+        <p class="font-body-sm text-on-surface-variant group-hover:text-primary">
+            Arrastre archivos o haga clic para seleccionar
+        </p>
+
+        <input
+            class="hidden"
+            id="archivos"
+            multiple
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx">
+
+    </div>
+
+    <div id="listaArchivosAdjuntos" class="mt-2 text-sm"></div>
+</div>
+</div>
+</form>
+</div>
+<!-- Modal Footer -->
+<div class="px-lg py-md border-t border-outline-variant bg-surface-container-lowest flex justify-end gap-sm">
+<button class="px-4 py-2 rounded-xl border border-outline-variant text-on-surface hover:bg-surface-container-low font-label-md text-label-md transition-colors" onclick="closeModal('ticketModal')" type="button">Cancelar</button>
+<button class="px-4 py-2 rounded-xl bg-primary hover:bg-primary-fixed-variant text-on-primary font-label-md text-label-md transition-colors shadow-sm" onclick="saveTicket()" type="button">Guardar Solicitud</button>
+</div>
+</div>
+</div>
+<!-- 2. Follow-up Modal (Seguimiento) -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-background/50 backdrop-blur-sm transition-opacity" id="followupModal">
+<div class="bg-surface rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.1)] w-full max-w-lg flex flex-col max-h-[90vh] overflow-hidden transform transition-transform scale-95 origin-center" id="followupModalContent">
+<div class="px-lg py-md border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+<div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-primary">Seguimiento de Ticket</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1" id="followupFolioLabel">Folio: ---</p>
+</div>
+<button class="text-on-surface-variant hover:text-error transition-colors p-1 rounded-full hover:bg-error-container" onclick="closeModal('followupModal')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Timeline Body -->
+<div class="p-lg overflow-y-auto flex-1 font-body-sm text-body-sm bg-surface-bright">
+
+    <div id="evidenciasOriginales"
+     class="mb-6">
+</div>
+
+<div class="relative border-l-2 border-outline-variant ml-3 pl-6 space-y-md"
+     id="followupTimeline">
+</div>
+<!-- JS populated timeline items -->
+</div>
+</div>
+<!-- Add Update Form -->
+<div class="px-lg py-md border-t border-outline-variant bg-surface-container flex flex-col gap-sm">
+
+  <input id="followupTicketId" type="hidden"/>
+
+<textarea
+    class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2"
+    id="newUpdateText"
+    placeholder="Escriba una actualización de estado..."
+    rows="2"></textarea>
+
+<select
+    id="nuevoEstatus"
+    class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2">
+
+    <option value="Abierto">Abierto</option>
+    <option value="En Proceso">En Proceso</option>
+    <option value="Cerrado">Cerrado</option>
+
+</select>
+
+<input
+    type="file"
+    id="archivoCierre"
+    multiple
+    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx,.xls"
+    class="w-full border border-outline-variant rounded-xl p-2 bg-white">
+
+
+  <button
+    class="self-end px-4 py-2 rounded-xl bg-secondary"
+    onclick="addFollowup()"
+    type="button">
+
+    Agregar Nota
+
+</button>
+</div>
+</div>
+</div>
+<!-- 3. Password Validation Modal -->
+<div class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-on-background/70 backdrop-blur-sm transition-opacity" id="passwordModal">
+<div class="bg-surface rounded-xl shadow-lg w-full max-w-sm p-lg transform transition-transform scale-95 origin-center text-center">
+<div class="w-16 h-16 bg-error-container text-error rounded-full flex items-center justify-center mx-auto mb-md">
+<span class="material-symbols-outlined text-[32px]">lock</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold mb-xs">Autorización Requerida</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-md">Ingrese la contraseña de administrador para confirmar esta acción destructiva.</p>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3 mb-lg text-center focus:border-error focus:ring-1 focus:ring-error outline-none transition-all font-mono-data tracking-widest" id="authPassword" placeholder="••••••••" type="password"/>
+<div class="flex gap-sm">
+<button class="flex-1 py-2 rounded-xl border border-outline-variant text-on-surface hover:bg-surface-container-low font-label-md text-label-md transition-colors" onclick="closeModal('passwordModal')">Cancelar</button>
+<button class="flex-1 py-2 rounded-xl bg-error hover:bg-on-error-container text-on-error font-label-md text-label-md transition-colors shadow-sm" onclick="confirmPasswordAction()">Confirmar</button>
+</div>
+</div>
+</div>
+<!-- ========================================== -->
+<!-- JAVASCRIPT LOGIC (Preserving original constraints) -->
+<!-- ========================================== -->
+<script>
+
+    console.log("SCRIPT CARGADO");
+console.log(typeof confirmPasswordAction);
+        // --- 1. Dictionaries & Data Mocks ---
+        // Preserving logic: 'catalogoSN' and 'catalogoSNCH' dictionaries.
+
+    
+let catalogoSN = {
+
+"260173":"CASING SUB 20 ACME X TENARIS ER PIN XHP",
+"260219":"CASING SUB 20 ACME X TENARIS ER PIN XHP",
+"240121":"CASING SUB 20 ACME X TENARIS ER PIN XHP",
+"240120":"CASING SUB 20 ACME X TENARIS ER PIN XHP",
+"161102":"CROSSOVER 20 BTC BOX X TENARIS ER PIN CONVENTIONAL",
+"150115":"CASING SUB 20 ACME X TENARIS ER PIN CONVENTIONAL",
+"1108265":"CASING SUB 20 ACME X TENARIS ER PIN CONVENTIONAL",
+"1407119":"CASING SUB 20 ACME X E60MT PIN ( DRILL QUIP ) XHP",
+"1107115":"CASING SUB 20 ACME X E60MT PIN ( DRILL QUIP ) XHP",
+"220658":"CASING SUB 20 ACME X BTC PIN XHP",
+"220657":"CASING SUB 20 ACME X BTC PIN XHP",
+"231202":"CASING SUB 20 ACME X BTC PIN XHP",
+"231154":"CASING SUB 20 ACME X BTC PIN XHP",
+"220807":"CASING SUB 20 ACME X  BLANK FOR E60MT PIN XHP",
+"2306116":"CASING SUB 20 ACME X  BLANK FOR E60MT PIN CONVENTIONAL",
+"080111":"CROSS OVER 20 BTC X ANTARES ER PIN CONVENTIONAL",
+"1407102":"CASING SUB 16 ACME X HD 521 PIN XHP",
+"110970":"CASING SUB 16 ACME X HD 521 PIN XHP",
+"131078":"CASING SUB 16 ACME X HD 521 PIN XHP",
+"230601":"CASING SUB 16 ACME X HD 521 PIN XHP",
+"1108263":"CASING SUB 16 ACME X HD 521 PIN XHP",
+"1107118":"CASING SUB 16 ACME X HD 521 CONVENTIONAL",
+"1107117":"CASING SUB 16 ACME X HD 521 CONVENTIONAL",
+"260207":"CASING SUB 16 ACME X HD 513 PIN XHP",
+"210806":"CASING SUB 16 ACME X HD 513 PIN XHP",
+"220844":"CASING SUB 16 ACME X HD 511 PIN XHP",
+"2207103":"CASING SUB 16 ACME X BTC PIN XHP",
+"1108266":"CASING SUB 16 ACME X BTC PIN XHP",
+"140799":"CASING SUB 16 ACME X BTC PIN XHP",
+"140796":"CASING SUB 16 ACME X BTC PIN XHP",
+"140763":"CASING SUB 16 ACME X BTC PIN XHP",
+"220808":"CASING SUB 16 ACME X BLANK FOR VAM LIFT PIN XHP",
+"230204":"CASING SUB, 13 3/8 ACME X 14 HD513 PIN XHP",
+"221112":"CASING SUB, 13 3/8 ACME X 14 HD513 PIN CONVENTIONAL",
+"251285":"CASING SUB13 3/8 ACME X 13 5/8 HD523 PIN XHP",
+"240639":"CASING SUB13 3/8 ACME X 13 5/8 HD523 PIN XHP",
+"260174":"CASING SUB 13 3/8 ACME X 13 5/8 HD523 PIN CONVENTIONAL",
+"220958":"CASING SUB 13 3/8 ACME X 13 5/8 HD523 PIN CONVENTIONAL",
+"170301":"CASING SUB 13 3/8 ACME X 13 5/8 HD523 PIN CONVENTIONAL",
+"251267":"CASING SUB 13 3/8 ACME X 13 5/8 HD521 PIN XHP",
+"251005":"CASING SUB 13 3/8 ACME X 13 5/8 HD521 PIN CONVENTIONAL",
+"2112150":"CASING SUB 13 3/8 ACME X 13 5/8 HD521 PIN CONVENTIONAL",
+"2112151":"CASING SUB 13 3/8 ACME X 13 5/8 HD521 PIN CONVENTIONAL",
+"231146":"CASING SUB 13 3/8 ACME X 13 5/8 TENARIS BLUE PIN XHP",
+"635709":"CROSS OVER 13 3/8 BTC BOX 72# X 13 5/8 VAM SLIJ II PIN XHP",
+"240449":"CASING SUB 13 3/8 ACME X HD521 PIN XHP",
+"230325":"CASING SUB 13 3/8 ACME X HD521 PIN XHP",
+"220662":"CASING SUB 13 3/8 ACME X HD521 PIN XHP",
+"1308214":"CASING SUB 13 3/8 ACME X HD521 PIN XHP",
+"251141":"CASING SUB 13 3/8 ACME X HD521 PIN CONVENTIONAL",
+"2207102":"CASING SUB 13 3/8 ACME X HD521 PIN CONVENTIONAL",
+"080725":"CROSS OVER 13 3/8 BTC BOX X 13 3/8 HD521 72# PIN CONVENTIONAL",
+"251255":"CASING SUB, 13 3/8 ACME X HD523 PIN XHP",
+"230858":"CASING SUB, 13 3/8 ACME X HD523 PIN XHP",
+"230928":"CASING SUB, 13 3/8 ACME X HD523 PIN CONVENTIONAL",
+"1107121":"CASING SUB, 13 3/8 ACME X DINO VAM PIN CONVENTIONAL",
+"231142":"CASING SUB 13 3/8 ACME X BTC PIN XHP",
+"220947":"CASING SUB, 13 3/8 ACME x BTC PIN XHP",
+"1108261":"CASING SUB 13 3/8 ACME X BTC PIN XHP",
+"110696":"CASING SUB 13 3/8 ACME X BTC PIN CONVENTIONAL",
+"110695":"CASING SUB 13 3/8 ACME X BTC PIN CONVENTIONAL",
+"100338 C":"CASING SUB 13 3/8 ACME X BTC PIN CONVENTIONAL",
+"2209112":"CASING SUB 13 3/8 ACME X BTC PIN CONVENTIONAL",
+"2306117":"CASING SUB, 13 3/8 ACME X BLANK FOR VAM LIFT PIN XHP",
+"230446":"CASING SUB, 13 3/8 ACME X BLANK FOR VAM LIFT PIN CONVENTIONAL",
+"265944":"CROSS OVER 13 3/8 BTC BOX X VAM LIFT PIN XHP",
+"13901007":"CROSS OVER 13 3/8 BTC BOX X VAM LIFT PIN XHP",
+"260106":"CASING SUB 11 3/4 ACME X 11 7/8 HD 523 PIN XHP",
+"230404":"CASING SUB 11 3/4 ACME X 11 7/8 VAM SLIJ II PIN XHP",
+"140792":"CASING SUB 11 3/4 ACME X 11 7/8 HD SLX PIN XHP",
+"1107125":"CASING SUB 11 3/4 ACME X 11 7/8 HD 523 PIN CONVENTIONAL",
+"140790":"CASING SUB 11 3/4 ACME X BTC PIN XHP",
+"140787":"CASING SUB 11 3/4 ACME X BTC PIN XHP",
+"1108260":"CASING SUB 11 3/4 ACME X BTC PIN XHP",
+"080480":"CASING SUB 10 3/4 ACME X BTC PIN CONVENTIONAL",
+"1103182":"CASING SUB 10 3/4 ACME X BTC PIN XHP",
+"260415":"CASING SUB 9 5/8 ACME X 10 1/8 HD 523 PIN XHP",
+"180149":"CASING SUB 10 3/4 ACME X 10 1/8 HD 523 PIN XHP",
+"250829":"CASING SUB 9 5/8 ACME X 9 7/8 HD 523 PIN XHP",
+"210321":"CASING SUB 9 5/8 ACME X 9 7/8 HD 513 PIN XHP",
+"201234":"CASING SUB 9 5/8 ACME X 9 7/8 HD 523 PIN XHP",
+"201101":"CASING SUB 9 5/8 ACME X 9 7/8 HD 523 PIN XHP",
+"240508":"CASING SUB 9 5/8 ACME X 9 7/8 VAM SLIJ II PIN XHP",
+"240507":"CASING SUB 9 5/8 ACME X 9 7/8 VAM SLIJ II PIN XHP",
+"2207101":"CASING SUB 9 5/8'' ACME X 9 7/8 VAM SLIJ-II PIN XHP",
+"1108256":"CASING SUB 9 5/8'' ACME X 9 7/8 VAM SLIJ-II PIN XHP",
+"1402140":"CASING SUB 9 5/8 ACME X 9 7/8 VAM SLIJ II PIN CONVENTIONAL",
+"1108259":"CASING SUB 9 5/8 ACME X 9 7/8” TENARIS BLUE PIN XHP",
+"110999":"CASING SUB 9 5/8 ACME X 9 7/8 VAM FJL PIN XHP",
+"1107127":"CASING SUB 9 5/8 ACME X 9 7/8 VAM FJL PIN CONVENTIONAL",
+"1107128":"CASING SUB 9 5/8 ACME X 9 7/8 VAM FJL PIN CONVENTIONAL",
+"1108255":"CASING SUB 9 5/8 ACME X 9 7/8 HD SLX PIN XHP",
+"080723":"CROSSOVER 9 5/8 BTC BOX X 9 7/8 HD SLX PIN XHP",
+"080245":"CROSSOVER 9 5/8 BTC BOX X 9 7/8 HD SLX PIN XHP",
+"080244":"CROSSOVER 9 5/8 BTC BOX X 9 7/8 HD SLX PIN XHP",
+"260338":"CASING SUB 9 5/8 ACME X HD 523 PIN XHP",
+"220659":"CASING SUB 9 5/8 ACME X HD 523 PIN XHP",
+"200529":"CASING SUB 9 5/8 ACME X HD 523 PIN XHP",
+"1108332":"CROSSOVER 9 5/8 BTC BOX X HD 523 PIN XHP",
+"150736":"CASING SUB 9 5/8 ACME x HD 513 PIN CONVENTIONAL",
+"230952":"CASING SUB 9 5/8 ACME X HD521 PIN XHP",
+"220663":"CASING SUB 9 5/8 ACME x HD 521 PIN XHP",
+"1108258":"CASING SUB 9 5/8 ACME X VAM SLIJ II PIN XHP",
+"1107129":"CASING SUB 9 5/8 ACME X VAM SLIJ II PIN CONVENTIONAL",
+"1108328":"CROSSOVER 9 5/8 BTC BOX X TENARIS BLUE PIN XHP",
+"1305110":"CASING SUB 9 5/8 ACME X TENARIS BLUE PIN CONVENTIONAL",
+"1109101":"CASING SUB 9 5/8 ACME X VAM FJL PIN XHP",
+"1107131":"CASING SUB 9 5/8 ACME X VAM FJL PIN CONVENTIONAL",
+"1108253":"CASING SUB 9 5/8 ACME X HD SLX PIN XHP",
+"1108267":"CASING SUB 9 5/8 ACME X VAM TOP XHP",
+"1709123":"Casing Sub 9 5/8 ACME X 8RD PIN CONVENTIONAL",
+"1012108":"Casing Sub 9 5/8 ACME X 8RD PIN CONVENTIONAL",
+"231184":"Casing Sub 9 5/8 ACME X BTC PIN XHP",
+"231158":"Casing Sub 9 5/8 ACME X BTC PIN XHP",
+"231156":"Casing Sub 9 5/8 ACME x BTC PIN XHP",
+"230557":"Casing Sub, 9 5/8 ACME X TXP/BTC PIN XHP",
+"140760":"Casing Sub 9 5/8 ACME x BTC PIN XHP",
+"060232":"Casing Sub 9 5/8 ACME X BTC PIN XHP",
+"030321":"Casing Sub 9 5/8 ACME x BTC PIN CONVENTIONAL",
+"030322":"Casing Sub 9 5/8 ACME x BTC PIN CONVENTIONAL",
+"230111":"Casing Sub 7 5/8 ACME X 7 3/4 HD 523 PIN XHP",
+"230355":"Casing Sub 7 ACME X 7 3/4 HD 523 PIN XHP",
+"180369":"Casing Sub 7 5/8 ACME X 7 3/4 HD SLX PIN XHP",
+"230403":"Casing Sub 7 5/8 ACME X HD 523 PIN XHP",
+"220731":"Casing Sub 7 5/8 ACME X HD 523 PIN XHP",
+"220664":"Casing Sub 7 5/8 ACME X HD 523 PIN XHP",
+"210432":"Casing Sub 7 5/8 ACME X HD 523 PIN XHP",
+"1301118":"Casing Sub 7 5/8 ACME X HD 513 PIN CONVENTIONAL",
+"260356":"Casing Sub 7 5/8 ACME X VAM SLIJ II PIN XHP",
+"2207116":"Casing Sub 7 5/8 ACME X VAM SLIJ II PIN XHP",
+"230635":"Casing Sub 7 5/8 ACME X VAM SLIJ II PIN XHP",
+"230405":"Casing Sub 7 5/8 ACME X VAM SLIJ II PIN XHP",
+"230334":"Casing Sub 7 5/8 ACME X VAM SLIJ II PIN XHP",
+"220369":"Casing Sub 7 5/8 ACME x VAM SLIJ II PIN CONVENTIONAL",
+"111322":"CROSSOVER 7 5/8 ACME X VAM SLIJ II PIN CONVENTIONAL",
+"639895":"CROSSOVER 7 5/8 ACME X VAM SLIJ II PIN CONVENTIONAL",
+"080583":"CROSSOVER 7 5/8 ACME X VAM SLIJ II PIN CONVENTIONAL",
+"151216":"Casing Sub 7 5/8 ACME X HD SLX PIN CONVENTIONAL",
+"1709124":"Casing Sub 7 5/8 ACME X 8RD PIN CONVENTIONAL",
+"1108313":"Casing Sub 7 5/8 ACME X 8RD PIN CONVENTIONAL",
+"1103180":"Casing Sub 7 5/8 ACME X 8RD PIN CONVENTIONAL",
+"231162":"Casing Sub 7 5/8 ACME X BTC PIN XHP",
+"080476":"Casing Sub 7 5/8 ACME X BTC PIN CONVENTIONAL",
+"220368":"Casing Sub 7 ACME X HD 513 PIN XHP",
+"220328":"Casing Sub 7 ACME X HD 513 PIN XHP",
+"170959":"CROSSOVER 7 BTC BOX X HD 513 PIN CONVENTIONAL",
+"1108251":"Casing Sub 7 ACME X VAM SLIJ II PIN XHP",
+"1108249":"Casing Sub 7 ACME X VAM SLIJ II PIN XHP",
+"39181":"CROSSOVER 7 BTC BOX X VAM SLIJ II PIN CONVENTIONAL",
+"1108246":"Casing Sub 7 ACME X HD SLX PIN XHP",
+"080722":"CROSSOVER 7 BTC BOX X HD SLX PIN CONVENTIONAL",
+"1108245":"Casing Sub 7 ACME X VAM FJL PIN XHP",
+"230550":"Casing Sub 7 ACME X VAM TOP PIN XHP",
+"220683":"Casing Sub 7 ACME X VAM TOP PIN XHP",
+"220682":"Casing Sub 7 ACME X VAM TOP PIN XHP",
+"230641":"Casing Sub 7 ACME X VAM TOP PIN XHP",
+"171027":"Casing Sub 7 ACME X VAM TOP PIN CONVENTIONAL",
+"1108248":"Casing Sub 7 ACME X VAM TOP PIN XHP",
+"1108250":"Casing Sub 7 ACME X TENARIS BLUE PIN XHP",
+"1111138":"Casing Sub 7 ACME x 8RD PIN CONVENTIONAL",
+"100963":"Casing Sub 7 ACME X 8RD PIN CONVENTIONAL",
+"100340H":"Casing Sub 7 ACME x 8RD PIN CONVENTIONAL",
+"090483":"Casing Sub 7 ACME x 8RD PIN CONVENTIONAL",
+"060228":"Casing Sub 7 ACME x 8RD PIN CONVENTIONAL",
+"230556":"Casing Sub 7 ACME X LTC PIN XHP",
+"230472":"Casing Sub 7 ACME X LTC PIN XHP",
+"231152":"Casing Sub 7 ACME X BTC PIN XHP",
+"141258":"Casing Sub 7 ACME X BTC PIN XHP",
+"100547":"Casing Sub 7 5/8 ACME X 7 BTC PIN XHP",
+"151238":"Casing Sub 7 ACME X BTC PIN CONVENTIONAL",
+"100546":"Casing Sub 7 5/8 ACME X 7 BTC PIN CONVENTIONAL",
+"210340":"Casing Sub 5 1/2 ACME X HD 513 PIN XHP",
+"1108316":"Casing Sub 5 1/2 ACME X HD 521 PIN CONVENTIONAL",
+"110383":"Casing Sub 5 1/2 ACME X HD 521 PIN CONVENTIONAL",
+"1212130":"Casing Sub 5 1/2 ACME X VAM FJL PIN CONVENTIONAL",
+"1207135B":"Casing Sub 5 1/2 ACME X VAM FJL PIN CONVENTIONAL",
+"110387B":"Casing Sub 5 1/2 ACME X BTC PIN XHP",
+"100544":"Casing Sub 5 ACME X BTC PIN CONVENTIONAL",
+"220234":"Casing Sub 4 1/2 ACME X HD 625 PIN XHP",
+"210620":"Casing Sub 4 1/2 ACME X VAM TOP PIN XHP",
+"210619":"Casing Sub 4 1/2 ACME X VAM TOP PIN XHP",
+"010911CS":"Casing Sub 4 1/2 ACME X BTC PIN XHP",
+"1407106":"Casing Sub 4 1/2 ACME X BTC PIN CONVENTIONAL",
+"221113":"Casing Sub 3 1/2 ACME X HD 533 PIN XHP",
+"100337 HD":"Casing Sub 3 1/2 ACME X HD 533 PIN XHP",
+"100336 HD":"Casing Sub 3 1/2 ACME X HD 533 PIN XHP",
+"100335 HD":"Casing Sub 3 1/2 ACME X HD 533 PIN XHP",
+"1105222":"Casing Sub 3 1/2 ACME X HD 533 PIN CONVENTIONAL",
+"100336 VT":"Casing Sub 3 1/2 ACME X VAM TOP PIN XHP",
+"100335 - DB":"Casing Sub 3 1/2 ACME X VAM TOP PIN XHP",
+"110691":"Casing Sub 3 1/2 ACME X VAM TOP PIN CONVENTIONAL",
+"091254":"Casing Sub 3 1/2 ACME X VAM TOP PIN XHP",
+"060458":"Casing Sub 3 1/2 ACME X 8RD PIN XHP",
+"060455":"Casing Sub 3 1/2 ACME X 8RD PIN CONVENTIONAL",
+"060456":"Casing Sub 3 1/2 ACME X 8RD PIN CONVENTIONAL",
+"2301220":"Casing Sub 3 1/2 ACME X BTC PIN XHP",
+"251026":"DRILL PIN 2 1502 F X 5 1/2 FH 5 1/2",
+"220377":"DRILL PIN 2 1502 F X 5 1/2 FH 5 1/2",
+"220376":"DRILL PIN 2 1502 F X 5 1/2 FH 5 1/2",
+"241040":"DRILL PIN 2 1502 F X NC50 4 1/2 IF PIN 4 1/2",
+"5CJ00815-01-001":"DRILL PIN 2 1502 F X 4 1/2 IF PIN 4 1/2",
+"5CJ00775-01-001":"DRILL PIN 2 1502 F X NC50 4 1/2 IF PIN 4 1/2",
+"1405315":"DRILL PIN 2 1502 F X 4 FH PIN 4",
+"1201263":"DRILL PIN 2 1502 F X 4 FH PIN 4",
+"240971":"DRILL PIN 2 1502 F X 3 1/2 IF PIN 3 1/2",
+"2601112":"DRILL PIN 2 1502 F x 1 LPT PIN 1",
+"2601113":"DRILL PIN 2 1502 F x 1 LPT PIN 1",
+"210401":"Cement Head, 20 , Double Plug Integral",
+"1407117":"Cement Head, 20 , Double Plug Integral",
+"231201":"Cement Head, 20 , Double Plug Integral",
+"231153":"Cement Head, 20 , Single Plug Integral",
+"1303112":"Cement Head, 20 , Single Plug Integral",
+"140762":"Cement Head, 16, Double Plug Integral",
+"140795":"Cement Head, 16, Double Plug Integral",
+"140798":"Cement Head, 16, Double Plug Integral",
+"231141":"Cement Head, 13 3/8, Double Plug Integral",
+"231159":"Cement Head, 13 3/8, Double Plug Integral",
+"070630":"Cement Head, 13 3/8, Double Plug Integral",
+"100459":"Cement Head, 13 3/8, Double Plug Conventional",
+"100338":"Cement Head, 13 3/8, Double Plug Conventional",
+"140786":"Cement Head, 11 3/4, Double Plug Integral",
+"021215":"Cement Head, 11 3/4, Double Plug Integral",
+"140759":"Cement Head, 9 5/8, Double Plug Integral",
+"140756":"Cement Head, 9 5/8, Double Plug Integral",
+"110997":"Cement Head, 9 5/8, Double Plug Integral",
+"231155":"Cement Head, 9 5/8, Double Plug Integral",
+"231157":"Cement Head, 9 5/8, Double Plug Integral",
+"080582":"Cement Head, 7 5/8, Double Plug Integral",
+"231161":"Cement Head, 7 5/8, Double Plug Integral",
+
+
+
+};
+
+const catalogoSNCH = {
+
+    "210401": "CHI13521Y1124",
+    "1407117": "CUH22915C4118",
+    "231201": "CHI20823C0635",
+    "231153": "CHI20823C0634",
+    "1303112": "CUH22915Y7647",
+    "140762": "CUH22815C4119",
+    "140795": "CUH22815C4108",
+    "140798": "CHI16820Y9663",
+    "231141": "CUH11723C0634",
+    "231159": "CUH11723C0635",
+    "070630": "CUH22307Y2996",
+    "100459": "CUH22305Y3572",
+    "100338": "CUH22715C8414",
+    "140786": "CUH21621Y1124",
+    "021215": "CUH22303Y4442",
+    "140759": "CUH22504Y5550",
+    "140756": "CUH22519Y0990",
+    "110997": "CHI96515Y2186",
+    "231155": "CHI96823C0636",
+    "231157": "CHI96823C0635",
+    "080582": "CUH22308Y3387",
+    "231161": "CHI76823C0634",
+    "011036": ""
+};
+const catalogoAsset = {
+
+    "210401": "CHI13521Y1124",
+    "1407117": "CUH22915C4118",
+    "231201": "CHI20823C0635",
+    "231153": "CHI20823C0634",
+    "1303112": "CUH22915Y7647",
+    "140762": "CUH22815C4119",
+    "140795": "CUH22815C4108",
+    "140798": "CHI16820Y9663",
+    "231141": "CUH11723C0634",
+    "231159": "CUH11723C0635",
+    "070630": "CUH22307Y2996",
+    "100459": "CUH22305Y3572",
+    "100338": "CUH22715C8414",
+    "140786": "CUH21621Y1124",
+    "021215": "CUH22303Y4442",
+    "140759": "CUH22504Y5550",
+    "140756": "CUH22519Y0990",
+    "110997": "CHI96515Y2186",
+    "231155": "CHI96823C0636",
+    "231157": "CHI96823C0635",
+    "080582": "CUH22308Y3387",
+    "231161": "CHI76823C0634",
+    "021214": "CHI10810C0516",
+    "231151": "CUH23224C0203",
+    "070828140874": "CHI20820Y9663",
+    "070828": "CUH22307Y2999",
+    "021216": "CUH22303Y4456",
+    "110969": "CHI16715Y2270",
+    "1307231": "CHI13815C3534",
+    "070701": "CUH22307Y3000",
+    "021201": "CUH22303Y4436",
+    "980803": "CUH21714C1054",
+    "000206": "CHI13615Y2211",
+    "060871": "CHI13415C9678",
+    "000205": "CHI13620Y9663",
+    "000809": "CUH227122015",
+    "140789": "CUH21615Y2257",
+    "1109103": "CUH21615C4110",
+    "030606": "CHI10614Y7795",
+    "100535": "CHI96610Y3024",
+    "070424": "CUH22307Y0311",
+    "100536": "CHI96610Y3022",
+    "070629": "CUH22307Y3023",
+    "1108347": "CUH22515C4112",
+    "000208": "000208",
+    "051224": "CHI96605C0483",
+    "040842": "CHI96602Y2388",
+    "030320": "CHI96615C3509",
+    "000207": "SN000207",
+    "100339": "SN100339",
+    "030832": "030832",
+    "030322": "CUH51218673 (030322H)",
+    "030608": "CUH22314C1149",
+    "080477": "CUH22315C8412",
+    "030607": "CHI76615Y9958",
+    "080475": "080475",
+    "070340": "CHI70514C3471",
+    "100534": "CHI70815C8805",
+    "070423": "CUH22307Y3029",
+    "141257": "CHI45616Y4485",
+    "081250": "CUH22314C1148",
+    "1108342": "1108342",
+    "051205": "CHI70605Y3632",
+    "040736": "CUH22314C1150",
+    "100340": "CHI70610Y3018",
+    "100341": "CHI70610Y3026",
+    "000210": "CHI70615Y2223",
+    "970706": "CHI70615C1648",
+    "030831": "CHI70515Y5323",
+    "110387": "CHI55815Y1231",
+    "080474": "CUH22214C1227",
+    "070339": "CUH222798934",
+    "080472": "CUH22214C1226",
+    "080473": "CHI55615C3568",
+    "010911": "CHI45614C3498",
+    "071006": "CUH211880600",
+    "100337": "SN100337",
+    "100336": "CHI35610Y3016",
+    "100335": "CUH35810Y3081",
+    "000559": "CHI35815C6912",
+    "000507": "000507",
+    "970301": "CHI35615C6909",
+    "000810": "CUH12115C8402"
+
+};
+
+function cargarSNCH() {
+    const lista = document.getElementById("listaSNCH");
+    lista.innerHTML = "";
+
+    Object.keys(catalogoSNCH).forEach(snch => {
+        const option = document.createElement("option");
+        option.value = snch;
+        lista.appendChild(option);
+    });
+}
+
+function buscarAssetPorSNCH() {
+    let snch = document.getElementById("snch").value;
+    document.getElementById("asset").value =
+        catalogoSNCH[snch] || "";
+}
+
+
+
+        // State variables
+       let tickets = [];
+let consecutivo = 1;
+let proveedorChart = null;
+
+const correosProveedores = {
+    "UNISPEC": "unispec@empresa.com",
+    "MIDGRAB": "midgrab@empresa.com",
+    "TREY INSPECTION": "trey@empresa.com",
+    "SPM": "spm@empresa.com"
+};
+        
+        // Action execution pending password validation
+        let pendingAction = null;
+        let pendingActionData = null;
+
+        let contadorEquipos = 0;
+
+function agregarEquipo(datos = {}) {
+
+    contadorEquipos++;
+
+    const html = `
+        <div class="equipo border rounded-xl p-4 mb-4 bg-surface-container-low"
+             data-index="${contadorEquipos}">
+
+            <div class="flex justify-between items-center mb-3">
+
+                <h4 class="font-semibold">
+                    Equipo ${contadorEquipos}
+                </h4>
+
+                <button
+                    type="button"
+                    onclick="eliminarEquipo(this)"
+                    class="text-error">
+
+                    Eliminar
+                </button>
+
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+
+                <div>
+                    <label>SN</label>
+
+                    <input
+                        type="text"
+                        class="sn-input w-full border rounded-xl p-2"
+                        oninput="autocompleteEquipo(this)">
+                </div>
+
+                <div>
+                    <label>Activo</label>
+
+                    <input
+                        type="text"
+                        class="activo-input w-full border rounded-xl p-2"
+                        readonly>
+                </div>
+
+                <div>
+                    <label>Tipo Inspección</label>
+
+                    <select class="tipo-input w-full border rounded-xl p-2">
+
+                        <option value="SL1">SL1</option>
+                        <option value="SL4">SL4</option>
+                        <option value="MPI">MPI</option>
+                        <option value="THD">THD</option>
+
+                    </select>
+                </div>
+
+            </div>
+
+        </div>
+    `;
+
+    document
+        .getElementById("equiposContainer")
+        .insertAdjacentHTML("beforeend", html);
+}
+
+function eliminarEquipo(btn) {
+
+    btn.closest(".equipo").remove();
+}
+
+function autocompleteEquipo(input) {
+
+    const sn =
+        input.value.trim().toUpperCase();
+
+    const equipo =
+        input.closest(".equipo");
+
+    const activo =
+        equipo.querySelector(".activo-input");
+
+    if (catalogoSN[sn]) {
+
+        activo.value =
+            catalogoSN[sn];
+
+        activo.readOnly = true;
+
+        activo.classList.remove(
+            "border-red-500"
+        );
+
+    }
+    else if (catalogoSNCH[sn]) {
+
+        activo.value =
+            catalogoSNCH[sn];
+
+        activo.readOnly = true;
+
+        activo.classList.remove(
+            "border-red-500"
+        );
+
+    }
+    else {
+
+        activo.value = "";
+
+        activo.readOnly = false;
+
+        activo.placeholder =
+            "SN no encontrado. Capture la descripción manualmente";
+
+        activo.classList.add(
+            "border-red-500"
+        );
+    }
+}
+
+        // --- 2. Initialization & LocalStorage ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderTable();
+            updateKPIs();
+        });
+
+        function loadData() {
+
+    const storedTickets =
+        localStorage.getItem('pnd_tickets');
+
+    const storedConsecutivo =
+        localStorage.getItem('pnd_consecutivo');
+
+    const storedCatalogo =
+        localStorage.getItem(
+            "catalogoSNPersonalizado"
+        );
+
+    if (storedTickets) {
+        tickets = JSON.parse(storedTickets);
+    }
+
+    if (storedConsecutivo) {
+        consecutivo = parseInt(storedConsecutivo);
+    }
+
+    if (storedCatalogo) {
+
+        Object.assign(
+            catalogoSN,
+            JSON.parse(storedCatalogo)
+        );
+
+    }
+}
+
+        function saveData() {
+
+    localStorage.setItem(
+        'pnd_tickets',
+        JSON.stringify(tickets)
+    );
+
+    localStorage.setItem(
+        'pnd_consecutivo',
+        consecutivo.toString()
+    );
+
+    localStorage.setItem(
+        "catalogoSNPersonalizado",
+        JSON.stringify(catalogoSN)
+    );
+
+    cargarFiltroAnios();
+
+    updateKPIs();
+}
+
+        function cargarFiltroAnios() {
+
+    const select =
+        document.getElementById(
+            "filterYearDashboard"
+        );
+
+    if (!select) return;
+
+    const anios = [
+        ...new Set(
+            tickets
+                .filter(t => t.fechaRequerida)
+                .map(t =>
+                    new Date(
+                        t.fechaRequerida
+                    ).getFullYear()
+                )
+        )
+    ].sort();
+
+    select.innerHTML =
+        '<option value="">Todos los años</option>';
+
+    anios.forEach(anio => {
+
+        const option =
+            document.createElement("option");
+
+        option.value = anio;
+        option.textContent = anio;
+
+        select.appendChild(option);
+
+    });
+}
+
+        // --- 3. UI Interactions & Modals ---
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = modal.querySelector('div[id$="Content"]');
+            modal.classList.remove('hidden');
+            // Small delay for transition effect
+            setTimeout(() => {
+                if(content) {
+                    content.classList.remove('scale-95');
+                    content.classList.add('scale-100');
+                }
+            }, 10);
+
+            if (modalId === 'ticketModal' && !document.getElementById('ticketId').value) {
+                // Reset form if opening new
+                document.getElementById('ticketForm').reset();
+                document.getElementById('statusContainer').classList.add('hidden');
+                document.getElementById('modalTitle').innerText = "Nueva Solicitud PND";
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = modal.querySelector('div[id$="Content"]');
+            if(content) {
+                content.classList.remove('scale-100');
+                content.classList.add('scale-95');
+            }
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                if (modalId === 'ticketModal') {
+                    document.getElementById('ticketForm').reset();
+                    document.getElementById('ticketId').value = '';
+                }
+                if (modalId === 'passwordModal') {
+                    document.getElementById('authPassword').value = '';
+                    pendingAction = null;
+                    pendingActionData = null;
+                }
+            }, 150);
+        }
+
+        // --- 4. Form Logic & Autocomplete ---
+        function handleSNAutocomplete() {
+
+    const snInput =
+        document.getElementById("sn")
+        .value
+        .trim()
+        .toUpperCase();
+
+    const activoInput =
+        document.getElementById("activo");
+
+    const assetInput =
+        document.getElementById("asset");
+
+    // Activo
+    activoInput.value =
+        catalogoSN[snInput] ||
+        catalogoSNCH[snInput] ||
+        "";
+
+    // Asset encontrado
+    if (catalogoAsset[snInput]) {
+
+        assetInput.value =
+            catalogoAsset[snInput];
+
+        assetInput.readOnly = true;
+
+        assetInput.classList.remove(
+            "border-red-500"
+        );
+
+    } else {
+
+        assetInput.value = "";
+
+        assetInput.readOnly = false;
+
+        assetInput.placeholder =
+            "Capture el Asset manualmente";
+
+        assetInput.classList.add(
+            "border-red-500"
+        );
+    }
+
+    // Activo
+    if (catalogoSN[snInput]) {
+
+        activoInput.value =
+            catalogoSN[snInput];
+
+        activoInput.readOnly = true;
+
+    }
+    else if (catalogoSNCH[snInput]) {
+
+        activoInput.value =
+            catalogoSNCH[snInput];
+
+        activoInput.readOnly = true;
+
+    }
+    else {
+
+        activoInput.value = "";
+
+        activoInput.readOnly = false;
+    }
+}
+
+        async function saveTicket() {
+            const id = document.getElementById('ticketId').value;
+            const sn = document.getElementById('sn').value.toUpperCase();
+            const formIsValid = document.getElementById('ticketForm').checkValidity();
+            
+
+            if (!formIsValid) {
+                alert("Por favor complete los campos requeridos (Área, SN, etc).");
+                return;
+            }
+
+            const folioGenerado =
+    `PND-${String(consecutivo).padStart(5,"0")}`;
+
+const prioridad =
+    document.getElementById("prioridad").value;
+
+const estatus =
+    id
+        ? document.getElementById("estatus").value
+        : "Abierto";
+const equipos = [];
+
+document
+    .querySelectorAll(".equipo")
+    .forEach(equipoDiv => {
+
+        const sn =
+            equipoDiv.querySelector(".sn-input")
+            .value
+            .trim()
+            .toUpperCase();
+
+        const activo =
+            equipoDiv.querySelector(".activo-input")
+            .value
+            .trim();
+
+        const tipo =
+            equipoDiv.querySelector(".tipo-input")
+            .value;
+
+        if (sn && activo) {
+            equipos.push({ sn, activo, tipo });
+        }
+    });
+
+    equipos.forEach(eq => {
+
+    const sn =
+        eq.sn
+        .trim()
+        .toUpperCase();
+
+    const activo =
+        eq.activo
+        .trim();
+
+    if (
+        sn &&
+        activo &&
+        !catalogoSN[sn]
+    ) {
+
+        catalogoSN[sn] =
+            activo;
+    }
+
+});
+
+const snCapturado =
+    document.getElementById("sn")
+    .value
+    .trim()
+    .toUpperCase();
+
+const activoCapturado =
+    document.getElementById("activo")
+    .value
+    .trim();
+
+if (
+    snCapturado &&
+    activoCapturado &&
+    !catalogoSN[snCapturado]
+) {
+
+    catalogoSN[snCapturado] =
+        activoCapturado;
+}
+
+    
+    
+const ticketAnterior = id
+    ? getTicketById(id)
+    : null;
+
+const archivosSeleccionados =
+    document.getElementById("archivos").files;
+
+    const evidencias = [];
+
+for (let i = 0; i < archivosSeleccionados.length; i++) {
+
+    const archivo = archivosSeleccionados[i];
+
+    const data = await new Promise(resolve => {
+
+        const reader = new FileReader();
+
+        reader.onload = e => {
+    resolve({
+        nombre: archivo.name,
+        tipo: archivo.type,
+        data: e.target.result
+    });
+};
+        reader.readAsDataURL(archivo);
+
+    });
+
+    evidencias.push(data);
+}
+
+console.log(
+    "Descripcion capturada:",
+    document.getElementById('descripcion').value
+);
+
+       const newTicket = {
+
+    id: id || Date.now().toString(),
+
+    folio: folioGenerado,
+
+    fecha: new Date().toLocaleDateString('es-MX'),
+    
+evidencias:
+    evidencias.length > 0
+        ? evidencias
+        : (ticketAnterior?.evidencias || []),
+
+    fechaRequerida:
+        document.getElementById('fechaRequerida').value,
+
+    area:
+        document.getElementById('area').value,
+
+    solicitante:
+        document.getElementById("solicitante").value,
+
+    proveedor:
+        document.getElementById("proveedor").value,
+
+    sn:
+        document.getElementById('sn').value,
+
+    asset:
+        document.getElementById('asset').value,
+
+    activo:
+        document.getElementById('activo').value,
+
+    tipo:
+        document.getElementById('tipoInsp').value,
+
+    equipos: equipos,
+
+    prioridad: prioridad,
+
+    estatus: estatus,
+
+    descripcion:
+        document.getElementById('descripcion').value,
+
+    seguimiento:
+        ticketAnterior
+            ? ticketAnterior.seguimiento
+            : []
+
+};
+
+            if (id) {
+                // Update
+                const index = tickets.findIndex(t => t.id === id);
+                if (index !== -1) tickets[index] = newTicket;
+            } else {
+                // Create
+                tickets.push(newTicket);
+                consecutivo++;
+            }
+
+            saveData();
+            renderTable();
+            closeModal('ticketModal');
+        }
+
+
+        function editTicket(id) {
+            requestPasswordAction('edit', id);
+        }
+        
+        function populateEditForm(id) {
+            const ticket = getTicketById(id);
+            if (!ticket) return;
+
+            document.getElementById('ticketId').value = ticket.id;
+           document.getElementById('area').value = ticket.area;
+           document.getElementById("proveedor").value =
+    ticket.proveedor || "";
+           document.getElementById("solicitante").value =
+    ticket.solicitante || "";
+    
+document.getElementById('sn').value = ticket.sn;
+document.getElementById('asset').value =
+    ticket.asset || "";
+document.getElementById('activo').value = ticket.activo;
+document.getElementById('fechaRequerida').value =
+    ticket.fechaRequerida || '';
+document.getElementById('tipoInsp').value = ticket.tipo;
+            document.getElementById('prioridad').value = ticket.prioridad;
+            document.getElementById('descripcion').value = ticket.descripcion;
+            
+            const statusContainer = document.getElementById('statusContainer');
+            statusContainer.classList.remove('hidden');
+            document.getElementById('estatus').value = ticket.estatus;
+
+            document.getElementById('modalTitle').innerText = `Editar Folio: ${ticket.folio}`;
+            openModal('ticketModal');
+        }
+
+        function getTicketById(id) {
+            return tickets.find(t => t.id === id);
+        }
+        function enviarCorreoProveedor(ticketId) {
+
+    const ticket = getTicketById(ticketId);
+
+    if (!ticket) {
+        alert("Ticket no encontrado");
+        return;
+    }
+
+    const correo = correosProveedores[ticket.proveedor];
+
+    if (!correo) {
+        alert("No existe correo configurado para este proveedor.");
+        return;
+    }
+
+    const asunto = `Solicitud PND ${ticket.folio}`;
+
+    const hora = new Date().getHours();
+
+let saludo = "Buenas tardes";
+
+if (hora < 12) {
+    saludo = "Buenos días";
+} else if (hora < 19) {
+    saludo = "Buenas tardes";
+} else {
+    saludo = "Buenas noches";
+}
+``
+    const equiposCorreo = [
+    {
+        sn: ticket.sn,
+        descripcion: ticket.activo,
+        tipo: ticket.tipo
+    },
+    ...(ticket.equipos || []).map(eq => ({
+        sn: eq.sn,
+        descripcion: eq.activo,
+        tipo: eq.tipo
+    }))
+];
+function formatearFechaCorreo(fecha) {
+
+    if (!fecha) return "-";
+
+    const [anio, mes, dia] = fecha.split("-");
+
+    return `${dia}-${mes}-${anio}`;
+}
+
+
+let tablaEquipos = `
+SN                | DESCRIPCIÓN                                   | TIPO INSPECCIÓN
+-----------------------------------------------------------------------------------------
+`;
+
+equiposCorreo.forEach(eq => {
+    tablaEquipos +=
+`${(eq.sn || "-").padEnd(18)} | ${(eq.descripcion || "-").padEnd(50)} | ${eq.tipo || "-"}
+`;
+});
+
+const cuerpo = `${saludo},
+
+Se solicita amablemente el apoyo para la asignación de una cuadrilla para una inspección PND.
+
+Folio: ${ticket.folio}
+Solicitante: ${ticket.solicitante}
+Área: ${ticket.area}
+Proveedor: ${ticket.proveedor}
+
+Fecha requerida: ${formatearFechaCorreo(ticket.fechaRequerida)}
+
+Asset: ${ticket.asset}
+
+DETALLE DE EQUIPOS:
+-------------------------------------------------------------
+${tablaEquipos}
+---------------------------------
+
+Observaciones:
+${ticket.descripcion || "Sin observaciones"}
+
+Saludos.
+`;
+
+    const cc =
+        "DMartinez77@slb.com;correo3@empresa.com";
+
+    window.location.href =
+        `mailto:${correo}?cc=${encodeURIComponent(cc)}&subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+}
+
+        // --- 5. Rendering & Filtering ---
+        // Helper to get color classes based on design constraints
+       function getStatusBadge(estatus) {
+
+    switch (estatus) {
+
+        case "Abierto":
+            return "bg-yellow-100 text-yellow-800 border border-yellow-400";
+
+        case "En Proceso":
+            return "bg-blue-100 text-blue-800 border border-blue-400";
+
+        case "Cerrado":
+            return "bg-green-100 text-green-800 border border-green-400";
+
+        default:
+            return "bg-gray-100 text-gray-800 border border-gray-300";
+    }
+}
+        function getPriorityBadge(prioridad) {
+            if (prioridad === 'Urgente') return 'bg-error-container text-error font-bold';
+            return 'bg-surface border border-outline-variant text-on-surface-variant';
+        }
+        function getTypeColor(tipo) {
+            switch(tipo) {
+                case 'SL1': return 'text-primary bg-primary-container/20 px-2 py-1 rounded';
+                case 'SL4': return 'text-on-secondary-container bg-secondary-container px-2 py-1 rounded';
+                case 'MPI': return 'text-tertiary-container bg-tertiary-fixed px-2 py-1 rounded';
+                case 'THD': return 'text-on-tertiary-fixed bg-tertiary/20 px-2 py-1 rounded';
+                default: return '';
+            }
+        }
+
+        function formatearFechaUSA(fecha) {
+
+    if (!fecha) return "-";
+
+    const partes = fecha.split("-");
+
+    if (partes.length !== 3) return fecha;
+
+    return `${partes[1]}/${partes[2]}/${partes[0]}`;
+}
+
+        function renderTable() {
+            const tbody = document.getElementById('ticketsBody');
+            tbody.innerHTML = '';
+
+            const searchTerm = document.getElementById('globalSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('filterStatus').value;
+            const priorityFilter = document.getElementById('filterPriority').value;
+
+            const filteredTickets = tickets.filter(t => {
+
+    const equiposCoinciden =
+        (t.equipos || []).some(eq =>
+
+            (eq.sn || "")
+                .toLowerCase()
+                .includes(searchTerm)
+
+            ||
+
+            (eq.activo || "")
+                .toLowerCase()
+                .includes(searchTerm)
+
+            ||
+
+            (eq.tipo || "")
+                .toLowerCase()
+                .includes(searchTerm)
+
+        );
+
+    const matchSearch =
+
+        (t.folio || "")
+            .toLowerCase()
+            .includes(searchTerm)
+
+        ||
+
+        (t.sn || "")
+            .toLowerCase()
+            .includes(searchTerm)
+
+        ||
+
+        (t.activo || "")
+            .toLowerCase()
+            .includes(searchTerm)
+
+        ||
+
+        (t.descripcion || "")
+            .toLowerCase()
+            .includes(searchTerm)
+
+        ||
+
+        equiposCoinciden;
+
+    const matchStatus =
+        statusFilter === "" ||
+        t.estatus === statusFilter;
+
+    const matchPriority =
+        priorityFilter === "" ||
+        t.prioridad === priorityFilter;
+
+    return (
+        matchSearch &&
+        matchStatus &&
+        matchPriority
+    );
+
+});
+
+            const emptyState = document.getElementById('emptyState');
+            if (filteredTickets.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+            }
+
+            filteredTickets
+    .sort((a, b) => {
+        return new Date(a.fechaRequerida) - new Date(b.fechaRequerida);
+    })
+    .forEach(ticket => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-surface-container-lowest transition-colors group";
+            row.innerHTML = `
+
+<td class="px-4 py-3 font-mono-data text-primary font-bold">
+    ${ticket.folio}
+</td>
+
+<td class="px-4 py-3 text-on-surface-variant whitespace-nowrap">
+    ${formatearFechaUSA(ticket.fechaRequerida)}
+</td>
+
+<td class="px-4 py-3 min-w-[220px]">
+
+    <div class="font-semibold">
+        ${ticket.area}
+    </div>
+
+    <div class="text-xs text-primary font-semibold mt-1">
+        ${ticket.solicitante || "-"}
+    </div>
+
+</td>
+<td class="px-4 py-3">
+
+    <span class="
+        px-3 py-1
+        rounded-full
+        bg-blue-100
+        text-blue-800
+        text-xs
+        font-semibold">
+
+        ${ticket.proveedor || "-"}
+
+    </span>
+
+</td>
+
+<td class="px-4 py-3">
+
+    <span class="
+        px-2 py-1
+        rounded-lg
+        bg-indigo-50
+        text-indigo-700
+        font-semibold
+        text-xs">
+
+        ${ticket.asset || "-"}
+
+    </span>
+
+</td>
+
+<td class="px-4 py-3 min-w-[280px]">
+
+    
+
+    ${[
+        {
+            sn: ticket.sn,
+            activo: ticket.activo
+        },
+        ...(ticket.equipos || [])
+    ].map(eq => `
+
+        <div class="mb-2 pb-2 border-b border-outline-variant">
+
+            <div class="font-mono-data font-semibold text-primary">
+                ${eq.sn || "-"}
+            </div>
+
+            <div class="text-xs text-on-surface-variant">
+                ${eq.activo || ""}
+            </div>
+
+        </div>
+
+    `).join("")}
+
+</td>
+
+<td class="px-4 py-3 min-w-[180px] text-center">
+
+    ${[
+        { tipo: ticket.tipo },
+        ...(ticket.equipos || [])
+    ].map(eq => `
+
+        <div class="mb-2 pb-2 border-b border-outline-variant flex justify-center">
+
+            <span class="${getTypeColor(eq.tipo)}">
+                ${eq.tipo || "-"}
+            </span>
+
+        </div>
+
+    `).join("")}
+
+</td>
+<td class="px-4 py-3">
+
+    <div class="flex flex-col gap-2">
+
+        <span class="px-2 py-1 rounded-full text-[11px] font-semibold text-center ${getStatusBadge(ticket.estatus)}">
+            ${ticket.estatus}
+        </span>
+
+        <span class="px-2 py-1 rounded-full text-[11px] text-center ${getPriorityBadge(ticket.prioridad)}">
+            ${ticket.prioridad}
+        </span>
+
+    </div>
+
+</td>
+
+<td class="px-4 py-3">
+
+    <div class="flex justify-end gap-2">
+
+        <button
+            onclick="openFollowup('${ticket.id}')"
+            class="p-1 text-primary hover:bg-primary-container rounded"
+            title="Seguimiento">
+
+            <span class="material-symbols-outlined">
+                forum
+            </span>
+
+        </button>
+
+        <button
+            onclick="downloadTicketPDF('${ticket.id}')"
+            class="p-1 text-green-600 hover:bg-green-100 rounded"
+            title="PDF">
+
+            <span class="material-symbols-outlined">
+                picture_as_pdf
+            </span>
+
+        </button>
+
+        <button
+            onclick="editTicket('${ticket.id}')"
+            class="p-1 text-on-surface-variant hover:bg-surface-variant rounded"
+            title="Editar">
+
+            <span class="material-symbols-outlined">
+                edit
+            </span>
+
+        </button>
+        <button
+    onclick="enviarCorreoProveedor('${ticket.id}')"
+    class="p-1 text-blue-600 hover:bg-blue-100 rounded"
+    title="Enviar Correo">
+
+    <span class="material-symbols-outlined">
+        mail
+    </span>
+
+</button>
+
+        <button
+            onclick="requestPasswordAction('delete','${ticket.id}')"
+            class="p-1 text-error hover:bg-error-container rounded"
+            title="Eliminar">
+
+            <span class="material-symbols-outlined">
+                delete
+            </span>
+
+        </button>
+
+    </div>
+
+</td>
+
+`;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterTable() {
+            renderTable();
+        }
+        function updateKPIs() {
+
+    const anio =
+        document.getElementById("filterYearDashboard").value;
+
+    const mes =
+        document.getElementById("filterMonthDashboard").value;
+
+    const ticketsFiltrados = tickets.filter(ticket => {
+
+        if (!ticket.fechaRequerida) return false;
+
+        const fecha = new Date(ticket.fechaRequerida);
+
+        const coincideAnio =
+            !anio ||
+            Number(fecha.getFullYear()) === Number(anio);
+
+        const coincideMes =
+            !mes ||
+            Number(fecha.getMonth() + 1) === Number(mes);
+
+        return coincideAnio && coincideMes;
+    });
+
+    document.getElementById("dashTotal").textContent =
+        ticketsFiltrados.length;
+
+    document.getElementById("dashAbiertos").textContent =
+        ticketsFiltrados.filter(t =>
+            t.estatus === "Abierto"
+        ).length;
+
+    document.getElementById("dashProceso").textContent =
+        ticketsFiltrados.filter(t =>
+            t.estatus === "En Proceso"
+        ).length;
+
+    document.getElementById("dashUrgentes").textContent =
+        ticketsFiltrados.filter(t =>
+            t.prioridad === "Urgente"
+        ).length;
+
+    renderProveedorChart(ticketsFiltrados);
+}
+        // --- 6. Seguimiento (Follow-up) Logic ---
+
+        function renderProveedorChart(data = tickets) {
+
+    const canvas =
+        document.getElementById("proveedorChart");
+
+    if (!canvas) return;
+
+    const conteo = {};
+
+    data.forEach(ticket => {
+
+        const proveedor =
+            ticket.proveedor || "Sin proveedor";
+
+        const cantidadEquipos =
+            1 + (ticket.equipos?.length || 0);
+
+        conteo[proveedor] =
+            (conteo[proveedor] || 0)
+            + cantidadEquipos;
+    });
+
+    const labels = Object.keys(conteo);
+    const valores = Object.values(conteo);
+
+    const coloresProveedor = {
+        "UNISPEC": "#808080",
+        "TREY INSPECTION": "#2563EB",
+        "MIDGRAB": "#DC2626",
+        "SPM": "#EAB308"
+    };
+
+    const backgroundColors = labels.map(
+        proveedor =>
+            coloresProveedor[proveedor] || "#003C90"
+    );
+
+    const ctx = canvas.getContext("2d");
+
+    if (proveedorChart) {
+        proveedorChart.destroy();
+    }
+
+    proveedorChart = new Chart(ctx, {
+    type: "line",
+    data: {
+        labels,
+        datasets: [{
+    label: "Equipos inspeccionados",
+    data: valores,
+    borderColor: "#003C90",
+    backgroundColor: "rgba(0,60,144,0.15)",
+    borderWidth: 4,
+    fill: true,
+    tension: 0.4,
+    pointRadius: 6,
+    pointHoverRadius: 8,
+    pointBackgroundColor: "#003C90",
+    pointBorderColor: "#ffffff",
+    pointBorderWidth: 2
+}]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: false,
+
+    interaction: {
+        mode: 'index',
+        intersect: false
+    },
+
+    plugins: {
+        legend: {
+            display: true,
+            position: 'top'
+        },
+
+        title: {
+            display: true,
+            text: "Tendencia de Inspecciones por Proveedor",
+            font: {
+                size: 22,
+                weight: "bold"
+            }
+        }
+    },
+
+    scales: {
+        x: {
+            grid: {
+                display: false
+            }
+        },
+
+        y: {
+            beginAtZero: true,
+            grid: {
+                color: "#E5E7EB"
+            },
+            title: {
+                display: true,
+                text: "Cantidad de Equipos"
+            }
+        }
+    },
+
+    plugins: {
+        tooltip: {
+        enabled: true,
+
+        backgroundColor: "rgba(0,0,0,0.9)",
+
+        titleFont: {
+            size: 24,
+            weight: "bold"
+        },
+
+        bodyFont: {
+            size: 22
+        },
+
+        footerFont: {
+            size: 18
+        },
+
+        padding: 20,
+
+        cornerRadius: 10,
+
+        displayColors: true,
+
+        boxWidth: 20,
+        boxHeight: 20,
+
+        callbacks: {
+            label: function(context) {
+                return ` Equipos: ${context.raw}`;
+            }
+        }
+    }
+},
+
+
+    scales: {
+        x: {
+            ticks: {
+                font: {
+                    size: 18,
+                    weight: "bold"
+                }
+            }
+        },
+        y: {
+            beginAtZero: true,
+            ticks: {
+                font: {
+                    size: 18,
+                    weight: "bold"
+                }
+            },
+            title: {
+                display: true,
+                text: "Cantidad de Equipos",
+                font: {
+                    size: 20,
+                    weight: "bold"
+                }
+            }
+        }
+    }
+}
+});
+}
+
+       
+        function openFollowup(id) {
+
+    const ticket = getTicketById(id);
+
+    if (!ticket) return;
+
+    const contenedor =
+document.getElementById("evidenciasOriginales");
+
+contenedor.innerHTML = "";
+
+if (ticket.evidencias && ticket.evidencias.length > 0) {
+
+    contenedor.innerHTML =
+    `<h4 class="font-bold text-primary mb-4">
+        Evidencias de la Solicitud
+    </h4>`;
+
+    ticket.evidencias.forEach(archivo => {
+
+        const esImagen =
+            archivo.tipo &&
+            archivo.tipo.startsWith("image/");
+
+        if (esImagen) {
+
+    contenedor.innerHTML += `
+<div class="mb-4">
+
+    <img
+        src="${archivo.data}"
+        class="max-w-xs rounded-lg border">
+
+    <p class="text-xs mt-1">
+        ${archivo.nombre}
+    </p>
+
+</div>
+`;
+
+        } else {
+
+            contenedor.innerHTML += `
+<div class="mb-2">
+
+    <a
+        href="${archivo.data}"
+        download="${archivo.nombre}"
+        target="_blank"
+        
+            class="text-primary
+            `;
+        }
+
+    });
+
+}
+
+    if (!ticket) return;
+
+    document.getElementById('followupTicketId').value = id;
+
+    document.getElementById('followupFolioLabel').innerText =
+        `Folio: ${ticket.folio} | Estatus: ${ticket.estatus}`;
+renderTimeline(ticket);
+openModal('followupModal');
+
+    function renderTimeline(ticket){
+
+    const timeline =
+        document.getElementById("followupTimeline");
+
+    timeline.innerHTML = "";
+
+    ticket.seguimiento.forEach(item => {
+
+        let htmlArchivos = "";
+
+        if(item.archivos && item.archivos.length > 0){
+
+            item.archivos.forEach(archivo => {
+
+                const esImagen =
+                    archivo.tipo &&
+                    archivo.tipo.startsWith("image/");
+
+                if(esImagen){
+
+                   htmlArchivos += `
+<div class="mt-3">
+
+    <img
+        src="${archivo.data}"
+        class="max-w-xs rounded-lg border">
+
+    <p class="text-xs mt-1">
+        ${archivo.nombre}
+    </p>
+
+</div>
+`;
+
+                } else {
+
+                    htmlArchivos += `
+<div class="mt-2">
+
+    <a
+        href="${archivo.data}"
+        download="${archivo.nombre}"
+        target="_blank"
+        class="text-blue-600 underline">
+
+
+
+        📎 ${archivo.nombre}
+
+    </a>
+
+</div>
+`;
+                }
+
+            });
+
+        }
+
+        timeline.innerHTML += `
+        <div class="relative">
+            <div
+                class="absolute -left-[37px] top-1 w-4 h-4 bg-primary rounded-full">
+            </div>
+
+            <div class="bg-surface border rounded-lg p-3">
+
+                <p class="text-xs">
+                    ${item.fecha}
+                </p>
+
+                <p class="mt-2">
+                    ${item.nota}
+                </p>
+
+                ${htmlArchivos}
+
+            </div>
+        </div>
+        `;
+    });
+}
+
+openModal('followupModal');
+}
+
+      function addFollowup() {
+
+    const ticketId =
+        document.getElementById("followupTicketId").value;
+
+    const comentario =
+        document.getElementById("newUpdateText").value.trim();
+
+    const nuevoEstatus =
+        document.getElementById("nuevoEstatus").value;
+
+    const ticket =
+        getTicketById(ticketId);
+
+    if (!ticket) return;
+
+    if (!ticket.seguimiento) {
+        ticket.seguimiento = [];
+    }
+
+    if (comentario === "") {
+        alert("Escriba una nota.");
+        return;
+    }
+
+    const archivos =
+    document.getElementById("archivoCierre").files;
+
+const listaArchivos = [];
+
+const promesas = [];
+
+for(let i=0;i<archivos.length;i++){
+
+    const archivo = archivos[i];
+
+    promesas.push(
+
+        new Promise(resolve => {
+
+            const reader = new FileReader();
+
+            reader.onload = function(e){
+
+                listaArchivos.push({
+
+                    nombre: archivo.name,
+                    tipo: archivo.type,
+                    data: e.target.result
+
+                });
+
+                resolve();
+
+            };
+
+reader.readAsDataURL(archivo);
+
+        })
+
+    );
+}
+
+Promise.all(promesas).then(() => {
+
+    ticket.seguimiento.push({
+
+        fecha: new Date().toLocaleString("es-MX"),
+        nota: comentario,
+        archivos: listaArchivos
+
+    });
+
+    ticket.estatus = nuevoEstatus;
+
+    saveData();
+    renderTable();
+    renderTimeline(ticket);
+
+    document.getElementById("newUpdateText").value = "";
+    document.getElementById("archivoCierre").value = "";
+
+});
+
+}
+
+
+        function guardarComentarioPieza(ticketId,index){
+
+    const ticket =
+    getTicketById(ticketId);
+
+    if(!ticket) return;
+
+    const input =
+    document.getElementById(
+        `comentario_${ticketId}_${index}`
+    );
+
+    ticket.equipos[index].comentarioPieza =
+    input.value.trim();
+
+    saveData();
+
+    alert(
+        "Comentario guardado correctamente."
+    );
+}
+
+function borrarComentarioPieza(ticketId,index){
+
+    const ticket =
+    getTicketById(ticketId);
+
+    if(!ticket) return;
+
+    ticket.equipos[index].comentarioPieza = "";
+
+    saveData();
+
+    alert(
+        "Comentario eliminado correctamente."
+    );
+
+    verTicket(ticketId);
+}
+
+const PASSWORD_BORRAR_TODO = "WCF123";
+const PASSWORD_ELIMINAR_FOLIO = "PCE123";
+const PASSWORD_EDITAR_FOLIO = "TI123";
+const PASSWORD_ELIMINAR_ACTIVO = "ACT123";
+
+function requestPasswordAction(actionType, data = null) {
+
+    pendingAction = actionType;
+    pendingActionData = data;
+
+    document.getElementById("authPassword").value = "";
+
+    openModal("passwordModal");
+
+    setTimeout(() => {
+        document.getElementById("authPassword").focus();
+    }, 100);
+}
+
+function confirmPasswordAction() {
+
+    const pwd =
+        document.getElementById("authPassword")
+        .value
+        .trim();
+
+    let accesoPermitido = false;
+
+    switch (pendingAction) {
+
+    case "edit":
+        accesoPermitido =
+            pwd === PASSWORD_EDITAR_FOLIO;
+        break;
+
+    case "delete":
+        accesoPermitido =
+            pwd === PASSWORD_ELIMINAR_FOLIO;
+        break;
+
+    case "deleteAsset":
+    accesoPermitido =
+        pwd === PASSWORD_ELIMINAR_ACTIVO;
+    break;
+
+        
+    case "clearAll":
+        accesoPermitido =
+            pwd === PASSWORD_BORRAR_TODO;
+        break;
+}
+
+    if (!accesoPermitido) {
+        alert("Contraseña incorrecta");
+        return;
+    }
+
+    if (pendingAction === "edit") {
+        populateEditForm(pendingActionData);
+    }
+
+    if (pendingAction === "delete") {
+
+        tickets = tickets.filter(
+            t => t.id !== pendingActionData
+        );
+
+        saveData();
+        renderTable();
+    }
+
+    if (pendingAction === "deleteAsset") {
+
+    delete catalogoSN[pendingActionData];
+
+    localStorage.setItem(
+        "catalogoSNPersonalizado",
+        JSON.stringify(catalogoSN)
+    );
+
+    cargarActivos();
+
+    alert("Activo eliminado correctamente.");
+}
+
+    if (pendingAction === "clearAll") {
+
+        tickets = [];
+        consecutivo = 1;
+
+        saveData();
+        renderTable();
+    }
+
+    closeModal("passwordModal");
+}
+ 
+
+        // --- 8. jsPDF Generation Logic ---
+        function downloadTicketPDF(ticketId) {
+
+    const ticket = getTicketById(ticketId);
+
+    if (!ticket) {
+        alert("Ticket no encontrado");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+
+    const doc = new jsPDF();
+
+    // Encabezado
+    doc.setFillColor(0,60,144);
+    doc.rect(0,0,210,30,"F");
+
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(18);
+    doc.text("SOLICITUD DE INSPECCION PND",15,20);
+
+    doc.setTextColor(0,0,0);
+
+    let y = 45;
+
+    doc.setFontSize(12);
+    doc.setFont("helvetica","bold");
+
+    doc.text("Folio:",15,y);
+    doc.setFont("helvetica","normal");
+    doc.text(ticket.folio,50,y);
+
+    y += 10;
+
+    doc.setFont("helvetica","bold");
+    doc.text("Fecha Requerida:",15,y);
+    doc.setFont("helvetica","normal");
+doc.text(
+    formatearFechaUSA(ticket.fechaRequerida),
+    50,
+    y
+);
+    y += 10;
+
+    doc.setFont("helvetica","bold");
+    doc.text("Area:",15,y);
+    doc.setFont("helvetica","normal");
+    doc.text(ticket.area || "-",50,y);
+
+    y += 10;
+
+    doc.setFont("helvetica","bold");
+    doc.text("SN:",15,y);
+    doc.setFont("helvetica","normal");
+    doc.text(ticket.sn || "-",50,y);
+
+    y += 10;
+
+    doc.setFont("helvetica","bold");
+    doc.text("Activo:",15,y);
+    doc.setFont("helvetica","normal");
+
+    const activo =
+        doc.splitTextToSize(
+            ticket.activo || "-",
+            130
+        );
+
+    doc.text(activo,50,y);
+
+    y += activo.length * 6 + 5;
+
+    doc.setFont("helvetica","bold");
+    doc.text("Tipo Inspeccion:",15,y);
+
+    doc.setFont("helvetica","normal");
+    doc.text(ticket.tipo || "-",50,y);
+
+    y += 10;
+
+
+    doc.setFont("helvetica","bold");
+    doc.text("Descripcion:",15,y);
+
+    y += 8;
+
+    doc.setFont("helvetica","normal");
+
+    const descripcion =
+        doc.splitTextToSize(
+            ticket.descripcion || "Sin observaciones",
+            170
+        );
+
+    doc.text(descripcion,15,y);
+
+    y += descripcion.length * 6 + 10;
+
+    doc.setFont("helvetica","bold");
+
+doc.text(
+    "Equipos Adicionales",
+    15,
+    y
+);
+
+y += 10;
+if (
+    ticket.equipos &&
+    ticket.equipos.length > 0
+) {
+
+    ticket.equipos.forEach(
+        (equipo, index) => {
+
+        if (y > 260) {
+
+            doc.addPage();
+
+            y = 20;
+        }
+
+        doc.setFillColor(
+            240,
+            240,
+            240
+        );
+
+        doc.rect(
+            12,
+            y - 5,
+            185,
+            22,
+            "F"
+        );
+
+        doc.setFont(
+            "helvetica",
+            "bold"
+        );
+
+        doc.text(
+            `Pieza ${index + 1}`,
+            15,
+            y
+        );
+
+        y += 6;
+
+        doc.setFont(
+            "helvetica",
+            "normal"
+        );
+
+        doc.text(
+            `SN: ${equipo.sn || "-"}`,
+            20,
+            y
+        );
+
+        y += 6;
+
+        doc.text(
+            `Activo: ${equipo.activo || "-"}`,
+            20,
+            y
+        );
+
+        y += 6;
+
+        doc.text(
+            `Tipo: ${equipo.tipo || "-"}`,
+            20,
+            y
+        );
+
+        y += 10;
+
+    });
+
+}
+
+    // Seguimiento
+
+
+    doc.save(`${ticket.folio}.pdf`);
+}
+        function generateReport() {
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Header colors and layout preservation simulation
+            doc.setFillColor(0, 60, 144); // primary color hex approx #003c90
+            doc.rect(0, 0, 210, 30, 'F');
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text("Reporte de Inspecciones PND", 15, 20);
+            
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            
+            let y = 40;
+            doc.text(
+    `Fecha de generación: ${new Date().toLocaleDateString('en-US')}`,
+    15,
+    y
+);
+            y += 10;
+            doc.text(`Total de registros: ${tickets.length}`, 15, y);
+            y += 15;
+
+            // Simple table layout for PDF
+            doc.setFont("helvetica", "bold");
+            doc.text("Folio", 15, y);
+            doc.text("SN", 50, y);
+            doc.text("Tipo", 100, y);
+            doc.text("Estatus", 140, y);
+            
+            doc.line(15, y + 2, 195, y + 2);
+            y += 8;
+            
+            doc.setFont("helvetica", "normal");
+            tickets.forEach((t, i) => {
+                if(y > 280) {
+                    doc.addPage();
+                    y = 20;
+                }
+                doc.text(t.folio, 15, y);
+                doc.text(t.sn, 50, y);
+                doc.text(t.tipo, 100, y);
+                doc.text(t.estatus, 140, y);
+                y += 7;
+            });
+
+            doc.save("Reporte_PND.pdf");
+        }
+
+        function mostrarDashboard() {
+
+    document
+        .getElementById("dashboardSection")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("inspeccionesSection")
+        .classList.add("hidden");
+
+    document
+        .getElementById("topHeader")
+        .classList.add("hidden");
+
+    updateKPIs();
+
+    renderProveedorChart();
+}
+function mostrarInspecciones() {
+
+    document
+        .getElementById("dashboardSection")
+        .classList.add("hidden");
+
+    document
+        .getElementById("activosSection")
+        .classList.add("hidden");
+
+    document
+        .getElementById("inspeccionesSection")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("topHeader")
+        .classList.remove("hidden");
+}
+document.getElementById("archivos").addEventListener("change", function(){
+
+    const lista =
+        document.getElementById(
+            "listaArchivosAdjuntos"
+        );
+
+    lista.innerHTML = "";
+
+    [...this.files].forEach(file => {
+
+        lista.innerHTML += `
+            <div class="py-1">
+                📎 ${file.name}
+            </div>
+        `;
+
+    });
+
+});
+
+function cargarActivos() {
+
+    const tbody =
+        document.getElementById("activosBody");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = "";
+
+    Object.entries(catalogoSN).forEach(([sn, activo]) => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td class="p-3 border-b">
+                ${sn}
+            </td>
+
+            <td class="p-3 border-b">
+                ${activo}
+            </td>
+
+            <td class="p-3 border-b text-center">
+
+                <button
+                    onclick="requestPasswordAction('deleteAsset','${sn}')"
+                    class="px-2 py-1 bg-red-500 text-white rounded">
+
+                    Eliminar
+
+                </button>
+
+            </td>
+        `;
+
+        tbody.appendChild(row);
+
+    });
+}
+
+function mostrarActivos() {
+
+    document
+        .getElementById("dashboardSection")
+        .classList.add("hidden");
+
+    document
+        .getElementById("inspeccionesSection")
+        .classList.add("hidden");
+
+    document
+        .getElementById("activosSection")
+        .classList.remove("hidden");
+
+    document
+        .getElementById("topHeader")
+        .classList.remove("hidden");
+
+    cargarActivos();
+}
+console.log(tickets);
+function exportarExcel() {
+
+    if (typeof XLSX === "undefined") {
+        alert("La librería XLSX no está cargada.");
+        return;
+    }
+
+    const datos = tickets.map(t => {
+    console.log("DESCRIPCION:", t.descripcion);
+
+    return {
+        Folio: t.folio,
+        Fecha: t.fecha,
+        Fecha_Requerida: t.fechaRequerida,
+        Solicitante: t.solicitante,
+        Area: t.area,
+        Proveedor: t.proveedor,
+        Asset: t.asset,
+        SN: t.sn,
+        Activo: t.activo,
+        Tipo: t.tipo,
+        Prioridad: t.prioridad,
+        Estatus: t.estatus,
+        Descripcion: t.descripcion || "SIN DESCRIPCION"
+    };
+});
+
+    const hoja = XLSX.utils.json_to_sheet(datos);
+    const libro = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+        libro,
+        hoja,
+        "Tickets PND"
+    );
+
+    XLSX.writeFile(
+        libro,
+        `Reporte_PND_${new Date().toISOString().slice(0,10)}.xlsx`
+    );
+}
+
+
+    </script>
+</body></html>
